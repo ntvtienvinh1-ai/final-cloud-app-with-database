@@ -1,30 +1,48 @@
 from django.contrib import admin
-# <HINT> Import any new Models here
-from .models import Course, Lesson, Instructor, Learner
-
-# <HINT> Register QuestionInline and ChoiceInline classes here
+# Import all seven models
+from .models import Course, Lesson, Instructor, Learner, Question, Choice, Submission
 
 
+# ChoiceInline: edit choices on the same page as their question
+class ChoiceInline(admin.StackedInline):
+    model = Choice
+    extra = 2
+
+
+# QuestionInline: edit questions on the same page as their course
+class QuestionInline(admin.StackedInline):
+    model = Question
+    extra = 2
+
+
+# LessonInline: edit lessons on the same page as their course
 class LessonInline(admin.StackedInline):
     model = Lesson
     extra = 5
 
 
-# Register your models here.
+# QuestionAdmin: a question page with its choices
+class QuestionAdmin(admin.ModelAdmin):
+    inlines = [ChoiceInline]
+    list_display = ['question_text', 'course', 'grade']
+
+
+# CourseAdmin: a course page with its lessons and questions
 class CourseAdmin(admin.ModelAdmin):
-    inlines = [LessonInline]
-    list_display = ('name', 'pub_date')
-    list_filter = ['pub_date']
-    search_fields = ['name', 'description']
+    fields = ['pub_date', 'name', 'description']
+    inlines = [LessonInline, QuestionInline]
 
 
+# LessonAdmin
 class LessonAdmin(admin.ModelAdmin):
-    list_display = ['title']
+    fields = ['title', 'order', 'course', 'content']
 
 
-# <HINT> Register Question and Choice models here
-
+# Register models
 admin.site.register(Course, CourseAdmin)
 admin.site.register(Lesson, LessonAdmin)
 admin.site.register(Instructor)
 admin.site.register(Learner)
+admin.site.register(Question, QuestionAdmin)
+admin.site.register(Choice)
+admin.site.register(Submission)
